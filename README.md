@@ -14,3 +14,6 @@ feature/auth-facility
 ## Tim Pengembang (Kelompok 8)
 
 - **Khoirunisa** — Service Layer, Validasi Form Request, & Complaint Resource (`feature/complaint-service`)
+- **Nadine** — Menambahkan 13 unit test untuk menguji aturan otorisasi pada ComplaintPolicy (`feature/complaint-policy`)
+- **Ridwan** — Commit terhadap auth-facility (`feature/auth-facility`)
+- **Diaz** — Inisialisasi struktur dasar backend
