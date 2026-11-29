@@ -15,10 +15,11 @@ class StoreComplaintRequest extends FormRequest
 public function rules(): array
 {
     return [
+        'client_ref'  => ['nullable', 'uuid', 'max:36'],
         'facility_id' => ['required', 'integer', 'exists:facilities,id'],
-        'category'    => ['required', 'string', 'in:kelistrikan,ac,proyektor,sipil,jaringan'],
+        'category'    => ['required', 'string', 'max:50'],
         'title'       => ['required', 'string', 'max:150'],
-        'description' => ['required', 'string'],
+        'description' => ['required', 'string', 'max:2000'],
         'photo'       => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
     ];
 }

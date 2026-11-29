@@ -1,9 +1,14 @@
 <?php
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,21 +21,39 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
         $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) {
-    return $request->is('api/*') || $request->expectsJson();
-});
-$exceptions->render(function (NotFoundHttpException $e, Request $request) {
-    if ($request->is('api/*')) {
-        return response()->json(['message' => 'Data tidak ditemukan'], 404);
-    }
-});
+            return $request->is('api/*') || $request->expectsJson();
+        });
 
-$exceptions->render(function (AuthorizationException $e, Request $request) {
-    if ($request->is('api/*')) {
-        return response()->json(['message' => 'Anda tidak memiliki akses untuk tindakan ini'], 403);
-    }
-});
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sesi tidak valid, silakan login kembali.',
+                ], 401);
+            }
+        });
+
+        $exceptions->render(function (AuthorizationException|AccessDeniedHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage() ?: 'Anda tidak memiliki hak akses untuk tindakan ini.',
+                ], 403);
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Data yang diminta tidak ditemukan.',
+                ], 404);
+            }
+        });
+
+        $exceptions->render(function (ConflictHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage() ?: 'Terjadi konflik status data.',
+                ], 409);
+            }
+        });
     })->create();

@@ -8,7 +8,7 @@ class Complaint extends Model
 {
     protected $fillable = [
         'ticket_code', 'user_id', 'facility_id', 'category',
-        'title', 'description', 'photo_path', 'priority', 'status'
+        'title', 'description', 'photo_path', 'priority', 'status', 'client_ref'
     ];
 
     public function user() { return $this->belongsTo(User::class); }
