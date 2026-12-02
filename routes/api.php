@@ -12,13 +12,13 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/facilities', [FacilityController::class, 'index']);
-        
-        Route::get('/complaints/me', [ComplaintController::class, 'mine']);
+
+        Route::get('/complaints/me', [ComplaintController::class, 'myComplaints']);
         Route::post('/complaints', [ComplaintController::class, 'store']);
         Route::get('/complaints', [ComplaintController::class, 'index']);
         Route::get('/complaints/{complaint}', [ComplaintController::class, 'show']);
         Route::patch('/complaints/{complaint}/status', [ComplaintController::class, 'updateStatus']);
-        
+
         Route::get('/reports/monthly', [ReportController::class, 'monthly']);
     });
 });
