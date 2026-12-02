@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ComplaintResource extends JsonResource
 {
@@ -22,7 +21,7 @@ class ComplaintResource extends JsonResource
             'category'    => $this->category,
             'title'       => $this->title,
             'description' => $this->description,
-            'photo_url'   => $this->photo_path ? url(Storage::url($this->photo_path)) : null,
+            'photo_url'   => $this->photo_path ? url('/api/v1/files/' . preg_replace('#^/?storage/#', '', $this->photo_path)) : null,
             'priority'    => $this->priority,
             'status'      => $this->status,
             'user'        => $this->whenLoaded('user', function () {
