@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/facilities', [FacilityController::class, 'index']);
+        Route::post('/facilities', [FacilityController::class, 'store']);
 
         Route::get('/complaints/me', [ComplaintController::class, 'myComplaints']);
         Route::post('/complaints', [ComplaintController::class, 'store']);
