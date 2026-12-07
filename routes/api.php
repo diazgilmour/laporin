@@ -27,6 +27,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/facilities', [FacilityController::class, 'store']);
 
         Route::get('/complaints/me', [ComplaintController::class, 'myComplaints']);
+        Route::delete('/complaints/reset', [ComplaintController::class, 'resetAll']);
         Route::post('/complaints', [ComplaintController::class, 'store']);
         Route::get('/complaints', [ComplaintController::class, 'index']);
         Route::get('/complaints/{complaint}', [ComplaintController::class, 'show']);

@@ -7,9 +7,13 @@ use App\Http\Requests\StoreComplaintRequest;
 use App\Http\Requests\UpdateComplaintStatusRequest;
 use App\Http\Resources\ComplaintResource;
 use App\Models\Complaint;
+use App\Models\ComplaintLog;
 use App\Services\ComplaintService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class ComplaintController extends Controller
 {
@@ -92,5 +96,30 @@ class ComplaintController extends Controller
 
         return (new ComplaintResource($updated))
             ->additional(['message' => 'Status pengaduan berhasil diperbarui']);
+    }
+
+    public function resetAll(Request $request): JsonResponse
+    {
+        if (! in_array($request->user()->role, ['petugas_sarpras', 'kabag_sarpras'], true)) {
+            return response()->json([
+                'message' => 'Akses ditolak. Khusus Petugas atau Kepala Bagian Sarpras.',
+            ], 403);
+        }
+
+        Storage::disk('public')->deleteDirectory('complaints');
+        Storage::disk('public')->makeDirectory('complaints');
+
+        Schema::disableForeignKeyConstraints();
+
+        try {
+            ComplaintLog::truncate();
+            Complaint::truncate();
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
+
+        return response()->json([
+            'message' => 'Seluruh tiket pengaduan berhasil direset ke 0.',
+        ], 200);
     }
 }
